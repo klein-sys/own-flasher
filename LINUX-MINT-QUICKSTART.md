@@ -9,7 +9,7 @@ Extract the whole source ZIP into a writable folder. Open a terminal in the fold
 On Mint, install the Python environment and Qt desktop libraries through the package manager. If package installation requires administrator rights, use an account authorized to manage that PC.
 
 ```sh
-sudo apt install python3-venv libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0
+sudo apt install python3-venv libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xinerama0
 sh setup-linux.sh
 sh run-linux.sh
 ```
