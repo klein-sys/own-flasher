@@ -1434,7 +1434,9 @@ class MainWindow(QMainWindow):
         """Shade or disable buttons requiring internet connection when offline (User Addition 1)."""
         theme = self._config.get("theme", "dark")
         for action in ("downloads", "integrity"):
-            self._action_buttons[action].set_offline_state(not is_online, theme)
+            row = self._action_buttons.get(action)
+            if row is not None:
+                row.set_offline_state(not is_online, theme)
 
     def _mode_display_text(self) -> str:
         mode = self._config.get("app_mode", "simple").capitalize()
