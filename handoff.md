@@ -1,6 +1,6 @@
 # FlashDock — Engineering Handoff & Session State
 
-- **Current Version**: `v1.7.4` (Monochrome Liquid Glass workstation)
+- **Current Version**: `v1.7.5` (Linux source preview)
 - **Repository**: `https://github.com/klein-sys/own-flasher`
 - **Runtime**: Python 3.10–3.14 (verified on Python 3.14.7) | PySide6 (Qt 6.12) | Windows 10/11 x64
 - **Test Suite Status**: 698 tests in the publication snapshot across 57 test modules.
@@ -132,3 +132,8 @@
 
 - Run `Setup-FlashDock.bat` then `build.bat` in a clean source folder. The build verifies tests, stages the Windows runtime, and keeps a previous build in `dist/archive/` when replacing it.
 - The Windows and developer ZIPs have separate quick starts and a shared release checksum file. Read [DEVELOPER-SETUP.md](DEVELOPER-SETUP.md) to continue work on another PC.
+
+### Milestone 1.7.5 — Linux Mint XFCE preview
+
+- Run `sh setup-linux.sh` and `sh run-linux.sh` from a writable extraction folder on Linux Mint 22.x x64. See [LINUX-MINT-QUICKSTART.md](LINUX-MINT-QUICKSTART.md).
+- Keep Windows v1.7.4 as the stable Windows release. The Linux preview uses locally installed Linux tools and focuses on detection, APK inspection, logs, and mirroring.

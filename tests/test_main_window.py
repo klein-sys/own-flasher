@@ -36,7 +36,10 @@ def qapp():
 
 
 @pytest.fixture
-def mock_main_window(tmp_path):
+def mock_main_window(tmp_path, request, monkeypatch):
+    linux = getattr(request, "param", False)
+    monkeypatch.setattr("flashdock.ui.main_window.LINUX_PREVIEW", linux)
+    monkeypatch.setattr("flashdock.ui.screens.downloads_screen.LINUX_PREVIEW", linux)
     config = Config(path=tmp_path / "config.json")
     network = MagicMock(spec=NetworkMonitor)
     network.is_online = True
@@ -63,6 +66,22 @@ def mock_main_window(tmp_path):
 
 
 class TestMainWindow:
+    @pytest.mark.parametrize("mock_main_window", [True], indirect=True)
+    def test_linux_preview_keeps_device_writes_locked(self, qapp, mock_main_window):
+        win = mock_main_window
+        assert set(win._action_buttons) == {"check_phone", "sideload", "scrcpy", "downloads", "logs_help"}
+        assert not win._island.write_switch.isEnabled()
+        assert not win._downloads_screen._tabs.isTabVisible(1)
+        win._on_action("flash_rom")
+        assert win._stack.currentIndex() == PAGE_HOME
+        win._on_action("sideload")
+        assert win._stack.currentIndex() == PAGE_SIDELOAD
+        assert "Package inspection" in win._safety_hint.text()
+        win._apply_write_safety(True)
+        assert not win._sideload_screen._write_armed
+        win._on_reboot_requested("bootloader")
+        win._device_mgr.reboot.assert_not_called()
+
     def test_theme_toggle(self, qapp, mock_main_window):
         win = mock_main_window
         assert win._config.get("theme", "dark") == "dark"

@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from flashdock.constants import DATA_DIR, TOOLS_DIR
+from flashdock.constants import DATA_DIR, LINUX_PREVIEW, TOOLS_DIR
 from flashdock.logger import get_logger
 from flashdock.tools.runner import CommandResult, run_command
 
@@ -99,7 +99,10 @@ class ADB:
 
     @staticmethod
     def _find_binary() -> Optional[str]:
-        """Search for adb.exe in well-known locations."""
+        """Search for the platform's ADB binary."""
+        if LINUX_PREVIEW:
+            return shutil.which("adb")
+
         candidates = [
             TOOLS_DIR / "platform-tools" / "adb.exe",
             Path(sys.executable).parent / "data" / "tools" / "platform-tools" / "adb.exe",

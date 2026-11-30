@@ -215,6 +215,9 @@ class PlatformToolsManager:
         progress_callback: Optional[Callable[[int, int], None]] = None,
     ) -> tuple[bool, str]:
         """Download latest Google platform-tools zip and extract into target_dir."""
+        if sys.platform.startswith("linux"):
+            return False, "Install Linux ADB and Fastboot through your package manager."
+
         dest_dir = target_dir or (TOOLS_DIR / "platform-tools")
         dest_dir.parent.mkdir(parents=True, exist_ok=True)
         zip_path = TOOLS_DIR / "platform-tools-latest.zip"

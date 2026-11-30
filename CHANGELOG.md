@@ -2,6 +2,12 @@
 
 See [GitHub Releases](https://github.com/klein-sys/own-flasher/releases) for published downloads and release notes.
 
+## v1.7.5 Linux preview
+
+- Add a Linux Mint XFCE source package with virtual-environment setup and launch scripts.
+- Discover Linux ADB, Fastboot, and scrcpy on PATH. Show Linux setup guidance and hide Windows driver and tool installers.
+- Keep device writes unavailable in the preview while exposing detection, APK inspection, logs, and mirroring.
+
 ## v1.7.4
 
 - Publish separate Windows x64 and developer ZIPs with SHA-256 checksums.

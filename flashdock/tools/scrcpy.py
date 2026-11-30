@@ -17,7 +17,7 @@ from typing import Callable, Optional
 import urllib.request
 import zipfile
 
-from flashdock.constants import TOOLS_DIR
+from flashdock.constants import LINUX_PREVIEW, TOOLS_DIR
 
 log = get_logger = logging.getLogger("flashdock.scrcpy")
 
@@ -36,7 +36,11 @@ class ScrcpyManager:
         self.scrcpy_dir = self.tools_dir / "scrcpy"
 
     def get_executable(self) -> Optional[Path]:
-        """Return the path to scrcpy.exe if installed, otherwise None."""
+        """Return the path to the installed scrcpy binary, if available."""
+        if LINUX_PREVIEW:
+            executable = shutil.which("scrcpy")
+            return Path(executable) if executable else None
+
         # 1. Check FlashDock local tools directory
         candidates = [
             self.scrcpy_dir / "scrcpy.exe",
@@ -87,6 +91,9 @@ class ScrcpyManager:
         progress_callback: Optional[Callable[[int, int], None]] = None,
     ) -> tuple[bool, str]:
         """Download official scrcpy Windows bundle from GitHub and extract."""
+        if LINUX_PREVIEW:
+            return False, "Install scrcpy for Linux and make it available on PATH."
+
         self.scrcpy_dir.mkdir(parents=True, exist_ok=True)
         zip_path = self.tools_dir / "scrcpy-latest.zip"
 
@@ -148,6 +155,8 @@ class ScrcpyManager:
         """Launch scrcpy process with target flags."""
         exe = self.get_executable()
         if not exe:
+            if LINUX_PREVIEW:
+                return False, "Install scrcpy for Linux and make it available on PATH."
             return False, "scrcpy is not installed. Please download it first via FlashDock Tools."
 
         cmd = [str(exe)]

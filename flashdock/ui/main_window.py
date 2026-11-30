@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 
 from flashdock import __app_name__, __version__
 from flashdock.config import Config
-from flashdock.constants import TOOLS_DIR
+from flashdock.constants import LINUX_PREVIEW, TOOLS_DIR
 from flashdock.core.device import DeviceInfo
 from flashdock.core.device_manager import DeviceManager
 from flashdock.core.device_state_sync import DeviceStateBroadcaster
@@ -114,6 +114,8 @@ WORKFLOWS = (
     ("Flash", "04. Flash & Rescue", ("flash_rom", "unbrick", "mtk_unisoc", "return_stock")),
 )
 
+LINUX_ACTIONS = frozenset({"check_phone", "sideload", "scrcpy", "downloads", "logs_help"})
+
 # Page indices in the stacked widget
 PAGE_HOME = 0
 PAGE_DEVICE_CARD = 1
@@ -167,6 +169,9 @@ class MainWindow(QMainWindow):
         self._init_window()
         self._build_menu_bar()
         self._build_central()
+        if LINUX_PREVIEW:
+            self._island.write_switch.setEnabled(False)
+            self._island.write_switch.setToolTip("Device writes are unavailable in the Linux preview.")
         self._connect_signals()
         self._set_theme(self._config.get("theme", "dark"))
         self._apply_write_safety(False)
@@ -247,17 +252,20 @@ class MainWindow(QMainWindow):
         # ---- Tools ----
         tools_menu = menu.addMenu("&Tools")
         tools_menu.addAction(self._action("&Preferences & Settings", lambda: self._on_action("settings"), "Ctrl+,"))
-        tools_menu.addAction(self._action("&Multi-Mode Power & Reboot Switchboard", self._open_reboot_switchboard))
+        if not LINUX_PREVIEW:
+            tools_menu.addAction(self._action("&Multi-Mode Power & Reboot Switchboard", self._open_reboot_switchboard))
         tools_menu.addAction(self._action("&Partition Image & Header Inspector", self._open_header_inspector))
         tools_menu.addSeparator()
-        tools_menu.addAction(self._action("&Laptop & Workstation Setup Wizard", self._show_setup_wizard))
+        if not LINUX_PREVIEW:
+            tools_menu.addAction(self._action("&Laptop & Workstation Setup Wizard", self._show_setup_wizard))
         tools_menu.addAction(self._action("&Phone Hardware Keys Guide", self._show_key_guide))
         tools_menu.addAction(self._action("&System Health & Self-Test", self._show_selftest))
 
         # ---- Help ----
         help_menu = menu.addMenu("&Help")
         help_menu.addAction(self._action("&Workflow & Function Guide", self._show_guide))
-        help_menu.addAction(self._action("&Laptop Setup Wizard", self._show_setup_wizard))
+        if not LINUX_PREVIEW:
+            help_menu.addAction(self._action("&Laptop Setup Wizard", self._show_setup_wizard))
         help_menu.addAction(self._action("&Phone Hardware Keys Guide", self._show_key_guide))
         help_menu.addAction(self._action("&Preferences & Settings Center", lambda: self._on_action("settings")))
         help_menu.addAction(self._action("&About FlashDock", self._show_about))
@@ -442,7 +450,12 @@ class MainWindow(QMainWindow):
             sheet_layout.addWidget(label)
             self._workflow_sheets[key] = sheet
             for action_id in action_ids:
+                if LINUX_PREVIEW and action_id not in LINUX_ACTIONS:
+                    continue
                 _, icon, name, desc, category, _ = actions[action_id]
+                if LINUX_PREVIEW and action_id == "sideload":
+                    name = "Inspect APK Packages"
+                    desc = "Check Android packages without installing them"
                 row = LiquidGlassActionRow(
                     action_id, glass_icons.get(action_id, icon), name, desc, category, parent=sheet
                 )
@@ -462,10 +475,16 @@ class MainWindow(QMainWindow):
         empty_layout.addWidget(clear_btn)
         layout.addWidget(self._empty_state_widget)
         layout.addStretch(1)
+        if LINUX_PREVIEW:
+            label = QLabel("Linux preview · Device detection, package inspection, logs, and screen mirroring")
+            label.setWordWrap(True)
+            layout.addWidget(label)
         missing = [name for name, tool in (("ADB", self._adb), ("Fastboot", self._fastboot))
                    if not tool.available]
         if missing:
-            label = QLabel(f"{' and '.join(missing)} unavailable. Install platform-tools in Downloads & Tools.")
+            hint = ("Install adb and fastboot through your Linux package manager." if LINUX_PREVIEW
+                    else "Install platform-tools in Downloads & Tools.")
+            label = QLabel(f"{' and '.join(missing)} unavailable. {hint}")
             label.setWordWrap(True)
             layout.addWidget(label)
         self._stack.addWidget(page)
@@ -779,7 +798,7 @@ class MainWindow(QMainWindow):
         for key, _, action_ids in WORKFLOWS:
             sheet = self._workflow_sheets[key]
             sheet_layout = sheet.layout()
-            ordered = list(action_ids)
+            ordered = [action_id for action_id in action_ids if action_id in self._action_buttons]
             if sort in ("az", "za"):
                 ordered.sort(key=lambda aid: actions[aid][2].casefold(), reverse=sort == "za")
             visible = 0
@@ -795,7 +814,7 @@ class MainWindow(QMainWindow):
                 visible += matches
             sheet.setVisible(bool(visible))
             count += visible
-        self._tools_count_badge.setText(f"{count} of {len(MAIN_ACTIONS)} tools")
+        self._tools_count_badge.setText(f"{count} of {len(self._action_buttons)} tools")
         self._empty_state_widget.setVisible(not count)
 
     def _on_search_return_pressed(self) -> None:
@@ -819,6 +838,7 @@ class MainWindow(QMainWindow):
     @Slot(bool)
     def _apply_write_safety(self, armed: bool) -> None:
         # Gate write-capable screens while retaining their existing preflight checks.
+        armed = armed and not LINUX_PREVIEW
         for screen in (
             self._unlock_screen, self._backup_screen, self._root_screen,
             self._modules_screen, self._integrity_screen, self._flash_rom_screen,
@@ -834,7 +854,9 @@ class MainWindow(QMainWindow):
             PAGE_UNLOCK, PAGE_BACKUP, PAGE_ROOT, PAGE_MODULES, PAGE_INTEGRITY,
             PAGE_FLASH_ROM, PAGE_RETURN_STOCK, PAGE_UNBRICK, PAGE_MTK_UNISOC, PAGE_SIDELOAD,
         }
-        if index == PAGE_SIDELOAD:
+        if index == PAGE_SIDELOAD and LINUX_PREVIEW:
+            self._safety_hint.setText("Package inspection is available in the Linux preview.")
+        elif index == PAGE_SIDELOAD:
             self._safety_hint.setText("You can select files in Safe mode. Arm Write before installing or changing apps.")
         else:
             self._safety_hint.setText("Write controls are locked. Select Write: Safe in the top bar to arm them.")
@@ -955,6 +977,8 @@ class MainWindow(QMainWindow):
     @Slot()
     def _open_reboot_switchboard(self) -> None:
         """Open the Universal Multi-Mode Reboot Switchboard modal."""
+        if LINUX_PREVIEW:
+            return
         dlg = RebootSwitchboardDialog(self._device_mgr.device, self)
         dlg.reboot_mode_selected.connect(self._on_reboot_requested)
         dlg.exec()
@@ -1007,7 +1031,7 @@ class MainWindow(QMainWindow):
             # Update phone panel
             self._phone_panel.set_mode(info.mode)
             self._phone_panel.set_summary(info.summary_line)
-            self._phone_panel.enable_buttons(self._device_mgr.allowed_reboot_targets)
+            self._phone_panel.enable_buttons([] if LINUX_PREVIEW else self._device_mgr.allowed_reboot_targets)
 
             # Update device selector
             self._device_selector.update_devices(
@@ -1043,6 +1067,8 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def _on_reboot_requested(self, mode: str) -> None:
         """Handle a reboot button click from the Phone Control Panel."""
+        if LINUX_PREVIEW:
+            return
         if not self._device_mgr.device:
             QMessageBox.warning(self, "No device", "No device is connected.")
             return
@@ -1082,6 +1108,8 @@ class MainWindow(QMainWindow):
 
     def _on_action(self, action_id: str) -> None:
         """Handle a main-menu or sidebar navigation button click."""
+        if LINUX_PREVIEW and action_id not in LINUX_ACTIONS and action_id not in ("about", "home", "settings"):
+            return
         log.info("Action triggered: %s", action_id)
 
         # Deselect any sticky action cards when navigating

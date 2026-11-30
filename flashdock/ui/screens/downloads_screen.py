@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from flashdock.constants import DRIVERS_DIR, GSIS_DIR, ROMS_DIR, TOOLS_DIR
+from flashdock.constants import DRIVERS_DIR, GSIS_DIR, LINUX_PREVIEW, ROMS_DIR, TOOLS_DIR
 from flashdock.core.device import DeviceInfo
 from flashdock.core.device_manager import DeviceManager
 from flashdock.core.tools_manager import (
@@ -137,6 +137,10 @@ class DownloadsScreen(QWidget):
         self._tabs.addTab(self._build_tools_tab(), get_icon("tools", 16), "Platform-Tools & Daemon")
         self._tabs.addTab(self._build_drivers_tab(), get_icon("usb", 16), "OEM USB Drivers & Fixer")
         self._tabs.addTab(self._build_firmware_tab(), get_icon("downloads", 16), "Official Firmware & GSI Repos")
+        if LINUX_PREVIEW:
+            self._tabs.setTabVisible(1, False)
+            self._btn_download_pt.hide()
+            self._btn_download_scrcpy.hide()
         root_layout.addWidget(self._tabs, 1)
 
         # ---- Global Download Progress Bar ----
@@ -502,6 +506,10 @@ class DownloadsScreen(QWidget):
         status = self._tools_mgr.check_status()
         adb_info = status["adb"]
         fb_info = status["fastboot"]
+        install_hint = (
+            "Install adb and fastboot through your Linux package manager."
+            if LINUX_PREVIEW else "Click 'Download Google Platform-Tools'."
+        )
 
         # Update ADB Card
         if adb_info.status == "ready":
@@ -512,7 +520,7 @@ class DownloadsScreen(QWidget):
             )
         else:
             self._adb_status_text.setText(
-                "<b>Missing</b><br>ADB binary not found on system. Click 'Download Google Platform-Tools'."
+                f"<b>Missing</b><br>ADB binary not found on system. {install_hint}"
             )
 
         # Update Fastboot Card
@@ -524,7 +532,7 @@ class DownloadsScreen(QWidget):
             )
         else:
             self._fb_status_text.setText(
-                "<b>Missing</b><br>Fastboot binary not found. Click 'Download Google Platform-Tools'."
+                f"<b>Missing</b><br>Fastboot binary not found on system. {install_hint}"
             )
 
         # Update scrcpy Card
@@ -544,6 +552,8 @@ class DownloadsScreen(QWidget):
                     self._btn_download_scrcpy.setIcon(get_icon("refresh", 16))
             else:
                 self._scrcpy_status_text.setText(
+                    "<b>Not Installed</b><br>Install scrcpy for Linux and make it available on PATH."
+                    if LINUX_PREVIEW else
                     "<b>Not Installed</b><br>Screen mirroring binary not found. Click 'Get scrcpy'."
                 )
                 if hasattr(self, "_btn_launch_scrcpy"):

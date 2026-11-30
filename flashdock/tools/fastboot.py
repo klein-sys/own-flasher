@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from flashdock.constants import TOOLS_DIR
+from flashdock.constants import LINUX_PREVIEW, TOOLS_DIR
 from flashdock.logger import get_logger
 from flashdock.tools.runner import CommandResult, run_command
 
@@ -77,7 +77,10 @@ class Fastboot:
 
     @staticmethod
     def _find_binary() -> Optional[str]:
-        """Search for fastboot.exe in well-known locations."""
+        """Search for the platform's Fastboot binary."""
+        if LINUX_PREVIEW:
+            return shutil.which("fastboot")
+
         candidates = [
             TOOLS_DIR / "platform-tools" / "fastboot.exe",
             Path(sys.executable).parent / "data" / "tools" / "platform-tools" / "fastboot.exe",
