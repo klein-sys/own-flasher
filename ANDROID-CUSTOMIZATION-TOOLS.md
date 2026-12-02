@@ -18,6 +18,10 @@ Start with a guided **Customize** card next to Connection Check. It should help 
 
 ## Suggested implementation order
 
+**ADBKit is a reference for the desktop workflow.** Its setup wizard, transfer progress, mirror presets, and flash-plan review are useful examples. ADBKit is a standalone Go/Wails and React project under GPL-3.0. FlashDock can implement comparable workflows in its existing Python and Qt code. [ADBKit project and license](https://github.com/Drenzzz/ADBKit)
+
+**ADB Device Manager 2 is a reference for quick access and companion features.** Its Windows app advertises desktop shortcuts, media controls, file transfer, and an Android companion for notifications, contacts, SMS, and calls. The public repository contains an Apache-2.0 license and appears to publish the site and documentation. Use its shortcut idea to open FlashDock's existing mirroring options. Treat companion features that read private phone data as a separate product decision with explicit permission and data handling requirements. [ADB Device Manager 2 repository](https://github.com/Shrey113/Adb-Device-Manager-2)
+
 1. **First-run checks and guided settings.** Use Connection Check to explain whether Android is authorized and which tools are available. Offer manufacturer-aware Settings help even when no phone is connected. Cover missing tools, unauthorized ADB, multiple devices, and an unknown handset.
 2. **Files and mirroring.** Improve the existing scrcpy experience, then add shared-folder transfer with destination review and overwrite confirmation. Test a disconnected phone and a device switch during review before enabling push.
 3. **Optional package and palette previews.** Add SDK-backed APK inspection with separate labels for verified, failed, and unavailable. Try the wallpaper palette as an offline preview with no dependency on a connected phone. Evaluate bundletool once basic inspection is stable.

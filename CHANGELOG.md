@@ -2,6 +2,12 @@
 
 See [GitHub Releases](https://github.com/klein-sys/own-flasher/releases) for published downloads and release notes.
 
+## v1.8.0 development
+
+- Add an ADB workspace with tool and connection checks, Android 11+ wireless pairing, and device storage, traffic, nickname, and screenshot controls.
+- Browse and transfer individual shared files. Review batches of third-party apps to enable or disable on the selected phone. Phone writes remain Windows-only in this milestone and require Write Armed.
+- Add offline firmware checksums and OTA target review, masked log export preview, and mirroring presets with a keyboard shortcut.
+
 ## v1.7.5 Linux preview
 
 - Add a Linux Mint XFCE source package with virtual-environment setup and launch scripts.

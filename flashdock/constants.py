@@ -14,7 +14,7 @@ from pathlib import Path
 # Application metadata
 # ---------------------------------------------------------------------------
 APP_NAME = "FlashDock"
-APP_VERSION = "1.7.5"
+APP_VERSION = "1.8.0"
 LINUX_PREVIEW = sys.platform.startswith("linux")
 APP_AUTHOR = "FlashDock Contributors"
 APP_DESCRIPTION = (

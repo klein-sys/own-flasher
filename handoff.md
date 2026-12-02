@@ -1,9 +1,15 @@
 # FlashDock — Engineering Handoff & Session State
 
-- **Current Version**: `v1.7.5` (Linux source preview)
+- **Current Version**: `v1.8.0` (desktop development)
 - **Repository**: `https://github.com/klein-sys/own-flasher`
 - **Runtime**: Python 3.10–3.14 (verified on Python 3.14.7) | PySide6 (Qt 6.12) | Windows 10/11 x64
-- **Test Suite Status**: 698 tests in the publication snapshot across 57 test modules.
+- **Test Suite Status**: 709 tests passed for the v1.8.0 desktop snapshot on Windows 11 x64 with Python 3.14.7. Device operations were simulated.
+
+## v1.8.0 desktop workspace
+
+- Open **Tools → ADB Workspace** for connection checks, wireless pairing, device readouts, shared files, reviewed third-party app changes, and offline firmware review.
+- **Logs & Help** previews masked exports. **Ctrl+Shift+M** opens the mirroring presets.
+- The Android companion and physical-device verification on Linux Mint remain separate milestones in [the v1.8 roadmap](V1.8-PLAN.md).
 
 ---
 

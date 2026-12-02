@@ -19,6 +19,8 @@ from PySide6.QtGui import QFont, QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -650,6 +652,23 @@ class LogsHelpScreen(QWidget):
             QMessageBox.warning(self, "Empty Log", "No log lines to export.")
             return
 
+        if self._current_device and self._current_device.serial:
+            content = content.replace(self._current_device.serial, "[SERIAL]")
+        masked = mask_serials(content)
+        preview = QDialog(self)
+        preview.setWindowTitle("Review log export")
+        preview.resize(680, 440)
+        layout = QVBoxLayout(preview)
+        layout.addWidget(QLabel("Review this text for personal information before saving."))
+        text = QPlainTextEdit(masked)
+        layout.addWidget(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(preview.accept)
+        buttons.rejected.connect(preview.reject)
+        layout.addWidget(buttons)
+        if preview.exec() != QDialog.DialogCode.Accepted:
+            return
+
         path, _ = QFileDialog.getSaveFileName(
             self,
             "Export Masked Log",
@@ -659,13 +678,12 @@ class LogsHelpScreen(QWidget):
         if not path:
             return
 
-        masked = mask_serials(content)
         try:
-            Path(path).write_text(masked, encoding="utf-8")
+            Path(path).write_text(text.toPlainText(), encoding="utf-8")
             QMessageBox.information(
                 self,
                 "Log Exported",
-                f"Exported log successfully to:\n{path}\n\nAll device serial numbers were masked with [SERIAL].",
+                f"Exported the reviewed log to:\n{path}",
             )
         except Exception as exc:
             QMessageBox.critical(self, "Export Failed", f"Failed to save log:\n{exc}")

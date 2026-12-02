@@ -70,6 +70,15 @@ def test_scrcpy_manager_launch_args(tmp_path: Path):
         assert "--no-audio" in call_args
         assert "-m" in call_args and "1080" in call_args
         assert "--record" in call_args and str(rec_file) in call_args
+        assert "--no-control" not in call_args
+
+        success, _ = mgr.launch(serial="TEST1234", turn_screen_off=True, view_only=True)
+        assert success
+        view_only_args = mock_popen.call_args[0][0]
+        assert "--no-control" in view_only_args
+        assert "--no-clipboard-autosync" in view_only_args
+        assert "--stay-awake" not in view_only_args
+        assert "--turn-screen-off" not in view_only_args
 
 
 def test_scrcpy_dialog_ui(app, tmp_path: Path):
@@ -85,4 +94,10 @@ def test_scrcpy_dialog_ui(app, tmp_path: Path):
     assert dlg.windowTitle() == "🖥️ Screen Mirroring & Control (scrcpy)"
     assert dlg._launch_btn.isEnabled()
     assert not dlg._dl_btn.isVisible()
+    dlg._view_only_cb.setChecked(True)
+    assert not dlg._stay_awake_cb.isEnabled()
+    assert not dlg._turn_off_cb.isEnabled()
+    with patch.object(mgr, "launch", return_value=(True, "")) as launch:
+        dlg._launch_btn.click()
+        assert launch.call_args.kwargs["view_only"] is True
     dlg.close()

@@ -66,6 +66,17 @@ def mock_main_window(tmp_path, request, monkeypatch):
 
 
 class TestMainWindow:
+    def test_mirroring_shortcut_opens_existing_dialog(self, qapp, mock_main_window, monkeypatch):
+        win = mock_main_window
+        launch = MagicMock()
+        monkeypatch.setattr(win, "_launch_scrcpy", launch)
+        tools_menu = next(action.menu() for action in win.menuBar().actions() if action.text() == "&Tools")
+        mirroring = next(action for action in tools_menu.actions() if action.shortcut().toString() == "Ctrl+Shift+M")
+        assert mirroring.text() == "Screen &Mirroring…"
+        launch.assert_not_called()
+        mirroring.trigger()
+        launch.assert_called_once_with()
+
     @pytest.mark.parametrize("mock_main_window", [True], indirect=True)
     def test_linux_preview_keeps_device_writes_locked(self, qapp, mock_main_window):
         win = mock_main_window

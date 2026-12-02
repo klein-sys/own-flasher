@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from flashdock.core.device import DeviceInfo
 from flashdock.tools.scrcpy import ScrcpyManager
+from flashdock.constants import LINUX_PREVIEW
 from flashdock.ui.icon_assets import create_icon_label, get_icon
 
 
@@ -138,6 +139,14 @@ class ScrcpyDialog(QDialog):
         opt_title_row.addStretch()
         opt_lay.addLayout(opt_title_row)
 
+        preset_row = QHBoxLayout()
+        preset_row.addWidget(QLabel("Preset"))
+        self._preset = QComboBox()
+        for label in ("Full Control", "View Only", "Low Bandwidth"):
+            self._preset.addItem(label)
+        preset_row.addWidget(self._preset, 1)
+        opt_lay.addLayout(preset_row)
+
         self._stay_awake_cb = QCheckBox("Keep device awake while mirroring (--stay-awake)")
         self._stay_awake_cb.setChecked(True)
         opt_lay.addWidget(self._stay_awake_cb)
@@ -145,6 +154,11 @@ class ScrcpyDialog(QDialog):
         self._turn_off_cb = QCheckBox("Turn device screen off while mirroring (--turn-screen-off, saves battery)")
         self._turn_off_cb.setChecked(False)
         opt_lay.addWidget(self._turn_off_cb)
+
+        self._view_only_cb = QCheckBox("View only")
+        self._view_only_cb.setToolTip("Mirror the screen with phone input and clipboard sync disabled.")
+        self._view_only_cb.toggled.connect(self._toggle_view_only)
+        opt_lay.addWidget(self._view_only_cb)
 
         self._audio_cb = QCheckBox("Forward device audio to PC (Android 11+)")
         self._audio_cb.setChecked(True)
@@ -159,6 +173,7 @@ class ScrcpyDialog(QDialog):
         self._res_combo.addItem("720p (Ultra Fast / Low Latency)", 1280)
         res_row.addWidget(self._res_combo, 1)
         opt_lay.addLayout(res_row)
+        self._preset.currentTextChanged.connect(self._apply_preset)
 
         # Record session row
         rec_row = QHBoxLayout()
@@ -204,6 +219,17 @@ class ScrcpyDialog(QDialog):
 
         layout.addLayout(btn_row)
 
+    @Slot(bool)
+    def _toggle_view_only(self, enabled: bool) -> None:
+        self._stay_awake_cb.setDisabled(enabled)
+        self._turn_off_cb.setDisabled(enabled)
+
+    @Slot(str)
+    def _apply_preset(self, preset: str) -> None:
+        self._view_only_cb.setChecked(preset == "View Only")
+        self._audio_cb.setChecked(preset != "Low Bandwidth")
+        self._res_combo.setCurrentIndex(2 if preset == "Low Bandwidth" else 0)
+
     def _refresh_status(self) -> None:
         is_inst = self._manager.is_installed()
         if is_inst:
@@ -216,10 +242,10 @@ class ScrcpyDialog(QDialog):
             self._dl_btn.setVisible(False)
             self._launch_btn.setEnabled(True)
         else:
-            self._status_lbl.setText(
-                "<b>scrcpy is not installed.</b> Click Download below for automatic 1-click setup from official GitHub releases."
-            )
-            self._dl_btn.setVisible(True)
+            text = ("Install scrcpy for Linux and make it available on PATH." if LINUX_PREVIEW
+                    else "Download scrcpy from its official GitHub release.")
+            self._status_lbl.setText(text)
+            self._dl_btn.setVisible(not LINUX_PREVIEW)
             self._launch_btn.setEnabled(False)
 
     def _toggle_recording(self, checked: bool) -> None:
@@ -291,6 +317,7 @@ class ScrcpyDialog(QDialog):
             max_size=max_size,
             record_path=record_path,
             adb_path=self._adb_path,
+            view_only=self._view_only_cb.isChecked(),
         )
         if success:
             self.accept()

@@ -42,6 +42,7 @@ from flashdock.tools.adb import ADB
 from flashdock.tools.fastboot import Fastboot
 from flashdock.tools.runner import is_flash_locked
 from flashdock.tools.scrcpy import ScrcpyManager
+from flashdock.ui.widgets.adb_workspace_dialog import AdbWorkspaceDialog
 from flashdock.ui.screens.checklist_screen import ChecklistScreen
 from flashdock.ui.screens.unlock_screen import UnlockScreen
 from flashdock.ui.screens.backup_screen import BackupScreen
@@ -252,6 +253,8 @@ class MainWindow(QMainWindow):
         # ---- Tools ----
         tools_menu = menu.addMenu("&Tools")
         tools_menu.addAction(self._action("&Preferences & Settings", lambda: self._on_action("settings"), "Ctrl+,"))
+        tools_menu.addAction(self._action("ADB &Workspace…", self._open_adb_workspace))
+        tools_menu.addAction(self._action("Screen &Mirroring…", partial(self._on_action, "scrcpy"), "Ctrl+Shift+M"))
         if not LINUX_PREVIEW:
             tools_menu.addAction(self._action("&Multi-Mode Power & Reboot Switchboard", self._open_reboot_switchboard))
         tools_menu.addAction(self._action("&Partition Image & Header Inspector", self._open_header_inspector))
@@ -1252,6 +1255,19 @@ class MainWindow(QMainWindow):
             "  - Root Modules Flasher & Bootloop Recovery"
         ).format(screen_name)
         QMessageBox.information(self, "Coming soon", msg)
+
+    @Slot()
+    def _open_adb_workspace(self) -> None:
+        dialog = AdbWorkspaceDialog(
+            self._adb, self._fastboot, self._scrcpy_mgr,
+            lambda: self._device_mgr.device,
+            lambda: (not LINUX_PREVIEW and self._island.write_switch.is_armed
+                     and not self._config.dry_run and not is_flash_locked()),
+            config=self._config,
+            parent=self,
+        )
+        dialog.exec()
+        dialog.deleteLater()
 
     @Slot()
     def _launch_scrcpy(self) -> None:

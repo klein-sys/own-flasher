@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-1.7.5-555555.svg?style=flat-square" alt="Source version 1.7.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-1.8.0%20development-555555.svg?style=flat-square" alt="Source version 1.8.0 development"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30D158.svg?style=flat-square" alt="License MIT"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/tests-698%20%2F%20698%20passing-30D158.svg?style=flat-square" alt="Tests 698/698 Passing"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/tests-709%20passing-30D158.svg?style=flat-square" alt="709 tests passed"></a>
   <a href="flashdock/ui/styles.py"><img src="https://img.shields.io/badge/architecture-Monochrome%20Liquid%20Glass-555555.svg?style=flat-square" alt="Monochrome Liquid Glass"></a>
   <a href="flashdock/ui/icon_assets.py"><img src="https://img.shields.io/badge/UI%20Assets-100%25%20Vector%20SVG-FF9500.svg?style=flat-square" alt="100% Vector SVG"></a>
 </p>
@@ -22,6 +22,14 @@
 **Start here** · [GitHub downloads](https://github.com/klein-sys/own-flasher/releases) · [Run from source](#option-b-run-from-source) · [Linux Mint XFCE preview](LINUX-MINT-QUICKSTART.md) · [Version history](CHANGELOG.md) · [v1.8 roadmap](V1.8-PLAN.md)
 
 To sideload an app, connect an authorized Android device and open **Sideload & App Manager → Packages and Bundles**. Drop or browse for a package, wait for validation, then select **Arm Write → Review Install**. Check the target phone, versions, and installation options before confirming.
+
+## ADB Workspace development preview
+
+Open **Tools → ADB Workspace** to check Android tool versions, pair with a phone over Wi-Fi on Android 11 or later, set a local nickname, inspect storage, or save a screenshot. Network counters depend on what the phone exposes to ADB.
+
+**Shared Files** browses the selected phone's shared storage and copies one file at a time. **App Manager** reviews batches of third-party apps to enable or disable for Android's primary user. On Windows, arm Write and turn off Dry Run before copying to the phone or changing apps. The Linux preview keeps those actions locked.
+
+**Firmware Review** calculates a local SHA-256 and compares the selected phone's codename with the targets declared by the OTA ZIP, when available. Publisher signature and exact device variant still need independent verification. In **Logs & Help**, review the masked export before saving. Use **Ctrl+Shift+M** to open mirroring and select a preset.
 
 ## Monochrome Liquid Glass workstation
 

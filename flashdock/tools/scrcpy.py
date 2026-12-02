@@ -151,6 +151,7 @@ class ScrcpyManager:
         max_size: int = 0,
         bit_rate: int = 0,
         adb_path: Optional[Path] = None,
+        view_only: bool = False,
     ) -> tuple[bool, str]:
         """Launch scrcpy process with target flags."""
         exe = self.get_executable()
@@ -162,10 +163,13 @@ class ScrcpyManager:
         cmd = [str(exe)]
         if serial:
             cmd.extend(["-s", serial])
-        if stay_awake:
-            cmd.append("--stay-awake")
-        if turn_screen_off:
-            cmd.append("--turn-screen-off")
+        if view_only:
+            cmd.extend(["--no-control", "--no-clipboard-autosync"])
+        else:
+            if stay_awake:
+                cmd.append("--stay-awake")
+            if turn_screen_off:
+                cmd.append("--turn-screen-off")
         if not audio:
             cmd.append("--no-audio")
         if max_size > 0:
